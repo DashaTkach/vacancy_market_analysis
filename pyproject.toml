@@ -1,0 +1,13 @@
+[project]
+name = "vacancy-market-analysis"
+version = "1.0.0"
+description = "Исследование вакансий аналитиков в банках и финтехе"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "vacancy_market"
