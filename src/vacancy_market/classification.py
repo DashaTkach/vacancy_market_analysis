@@ -11,7 +11,8 @@ from .common import normalize, ROLES, LEVELS
 ROLE_PATTERNS = {
     "business": r"(?<!\w)(?:бизнес[\s\-]*аналитик\w*|аналитик\s+бизнес[\s\-]*процесс\w*|business[\s\-]*analyst)(?!\w)",
     "product": r"(?<!\w)(?:продуктов\w*\s+аналитик\w*|аналитик\s+продукт\w*|product[\s\-]*analyst)(?!\w)",
-    "data": r"(?<!\w)(?:аналитик\w*\s+данных|data[\s\-]*analyst|bi[\s\-]*аналитик\w*|bi[\s\-]*analyst)(?!\w)",
+    "data": (r"(?<!\w)(?:аналитик\w*\s+данных|(?:data|bi)[\s\-]*analyst|"
+             r"(?:data|дата|bi)[\s\-]*аналитик\w*)(?!\w)"),
 }
 LEVEL_PATTERNS = {
     "junior": r"(?<!\w)(?:junior|jr\.?|младш\w*|стаж[её]р\w*|intern|trainee)(?!\w)",
@@ -22,9 +23,13 @@ LEVEL_PATTERNS = {
 
 def classify_role(title: str) -> tuple[str | None, str]:
     title = normalize(title)
-    if re.search(r"(?<!\w)(?:руководител\w*|директор\w*|head\s+of)(?!\w)", title):
-        return None, "management_title"
     matches = [role for role, p in ROLE_PATTERNS.items() if re.search(p, title)]
+    if re.search(r"(?<!\w)(?:руководител\w*|директор\w*|head\s+of)(?!\w)", title):
+        if matches and "/" in title:
+            return None, "hybrid_title"
+        return None, "management_title"
+    if re.search(r"\bбизнес[\s-]+системн\w*\s+аналитик\w*\b", title):
+        return None, "hybrid_title"
     # Гибридные бизнес/системные позиции отправляются на ручную проверку.
     if "business" in matches and re.search(r"системн\w*|system\s+analyst|бизнес-системн", title):
         return None, "hybrid_title"
@@ -104,7 +109,11 @@ def selection_check(title, employer, override):
     if not override.get("role"):
         if re.search(r"^(?:старший |ведущий )?(?:преподаватель|лектор|учитель)\b", title):
             return "excluded", "teaching_position"
-        if re.search(r"/\s*(?:владелец|специалист по работе с)\b", title) and classify_role(title)[0]:
+        # Отдельная профессия по другую сторону косой черты. KYC/AML и т.п. не затрагиваются.
+        other = (r"(?:data[\s-]+(?:scientist|engineer)|разработчик\w*|(?:инженер|архитектор)\w*\s+данных|"
+                 r"владелец|специалист по работе с)")
+        if ("/" in title and classify_role(title)[0] and
+                re.search(rf"(?:/\s*(?:(?:senior|junior|middle|lead)\s+)?{other}\b|\b{other}\s*/)", title)):
             return "review", "second_position"
     if not override.get("employer_group"):
         if key in {"псб страхование", "страховая компания сбербанк страхование", "сбербанк страхование"}:

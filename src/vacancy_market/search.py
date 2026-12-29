@@ -356,7 +356,7 @@ def link(url, label):
 
 REASON_TEXT = {
     "second_position": "Проверить, какая из двух должностей основная",
-    "hybrid_title": "Разделить системный и бизнес-анализ по обязанностям",
+    "hybrid_title": "Проверить основную роль по обязанностям",
     "check_business_unit": "Указаны Ozon Банк и Ozon Страхование. Проверить направление",
     "insurance_company": "Страховая компания вне выбранного перечня",
     "outside_employer_list": "Организация вне выбранного перечня банков и финтеха",
@@ -471,7 +471,7 @@ def run():
                 batch, status = parse_list(decode_html(path.read_bytes()), seen)
         except (OSError, ValueError, RecursionError, AssertionError):
             batch, status = {}, "unreadable_html"
-        stats.append({"page": num, "status": status, "unique_ids": len(batch)})
+        stats.append({"page": num, "file": path.name, "status": status, "unique_ids": len(batch)})
         for key, row in batch.items():
             row["source_page"] = path.name
             if key not in rows:
@@ -491,8 +491,12 @@ def run():
     items = list(rows.values())
     counts = Counter(r["status"] for r in items)
     warnings = []
-    if any(p["status"] != "ok" for p in stats):
-        warnings.append("Не все файлы распознаны как выдача. Проверьте тип страницы и формат сохранения.")
+    for item in stats:
+        if item["status"] == "ok":
+            continue
+        hint = ("Нет ссылок. Проверьте, есть ли вакансии в сохранённой выдаче."
+                if item["status"] == "no_results_or_unknown_markup" else "Проверьте сохранённую страницу.")
+        warnings.append(f'{item["file"]} ({item["status"]}). {hint}')
     if any(x["status"] == "parse_error" for x in audit):
         warnings.append("В data/raw есть файлы, которые не удалось разобрать как полные карточки.")
     if not companies.get(employer_key("Сбер. IT")):

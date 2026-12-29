@@ -72,3 +72,45 @@ class TestSelection(unittest.TestCase):
         self.assertEqual(hh.parse_list(html, seen)[1], "ok")
         self.assertEqual(hh.diagnostics(seen)["description"], 1)
         self.assertEqual(hh.parse_list("<h1>Проверка безопасности</h1>", seen)[1], "access_check")
+
+    def test_aliases_and_data_titles(self):
+        for company in ("Сбер. Data Science", "Сбер. Agile", "Т-Банк. Бизнес и процессы. Финансы",
+                        "АО Россельхозбанк, Головной офис", "МТС Банк. IT"):
+            for title in ("Главный дата-аналитик", "Data аналитик", "Data-аналитик", "Дата аналитик"):
+                self.assertEqual(self.status(title, company), "candidate")
+                record = dict(vacancy_id="123", title=title, employer=company, experience="")
+                self.assertEqual(enroll(record, self.banks, {})[0]["role"], "data")
+        self.assertEqual(self.status("Дата-аналитик", "Сбер. Другое направление"), "review")
+        self.assertEqual(self.status("Дата-аналитик", "Сбербанк страхование"), "excluded")
+        self.assertEqual(self.status("Data Engineer", "Сбер"), "excluded")
+
+    def test_dual_positions(self):
+        for title in ("Data Engineer/Data Analyst", "Senior Data Analyst / Data Scientist",
+                      "Data-аналитик/data scientist", "Бизнес-аналитик / разработчик",
+                      "Архитектор данных / Ведущий аналитик данных / Инженер данных",
+                      "Бизнес-системный аналитик", "Продуктовый аналитик/руководитель по A/B тестированию"):
+            with self.subTest(title=title):
+                self.assertEqual(self.status(title, "Сбер"), "review")
+                record = dict(vacancy_id="123", title=title, employer="Сбер", experience="")
+                self.assertIsNone(enroll(record, self.banks, {})[0])
+        self.assertEqual(self.status("Data Analyst / BI-аналитик", "Сбер"), "candidate")
+        self.assertEqual(self.status("Data Analyst / Data Scientist", "Сбер", {"role": "data"}), "candidate")
+        self.assertEqual(self.status("Руководитель направления аналитики", "Сбер"), "excluded")
+
+    def test_empty_page_name(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source, out = root / "search", root / "out"
+            source.mkdir()
+            (source / "empty.html").write_text("<html></html>", encoding="utf-8")
+            with patch.multiple(hh, SOURCE=source, OUTPUT=out, RAW=root / "raw", CONFIG=root / "sample.json"):
+                (root / "sample.json").write_bytes(CONFIG.read_bytes())
+                (root / "raw").mkdir()
+                hh.run()
+            result = read_json(out / "summary.json")
+            self.assertEqual(result["pages"][0]["file"], "empty.html")
+            self.assertEqual(result["pages"][0]["status"], "no_results_or_unknown_markup")
+            self.assertIn("empty.html", result["warnings"][0])
