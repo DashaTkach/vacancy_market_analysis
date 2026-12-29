@@ -1,0 +1,919 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "sql",
+      "name": "SQL",
+      "category": "hard",
+      "patterns": [
+        "sql",
+        "структурированн\\w*\\s+язык\\w*\\s+запрос\\w*"
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "hard",
+      "patterns": [
+        "python",
+        "питон"
+      ]
+    },
+    {
+      "id": "r_lang",
+      "name": "R",
+      "category": "hard",
+      "patterns": [
+        "язык\\w*\\s+r",
+        "r\\s+language",
+        "rstudio"
+      ],
+      "exact_tags": [
+        "R"
+      ]
+    },
+    {
+      "id": "excel",
+      "name": "Excel",
+      "category": "hard",
+      "patterns": [
+        "(?:ms\\s+)?excel",
+        "эксель"
+      ]
+    },
+    {
+      "id": "power_query",
+      "name": "Power Query",
+      "category": "hard",
+      "patterns": [
+        "power\\s*query"
+      ]
+    },
+    {
+      "id": "pivot_tables",
+      "name": "Сводные таблицы",
+      "category": "hard",
+      "patterns": [
+        "сводн\\w*\\s+таблиц\\w*",
+        "pivot\\s*tables?"
+      ]
+    },
+    {
+      "id": "macros",
+      "name": "Макросы",
+      "category": "hard",
+      "patterns": [
+        "макрос(?:ы|ов|ах|ам|ом|ами|а|у|е)?",
+        "macros?"
+      ]
+    },
+    {
+      "id": "google_sheets",
+      "name": "Google Sheets",
+      "category": "hard",
+      "patterns": [
+        "google\\s+sheets",
+        "гугл\\s+таблиц\\w*"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "category": "hard",
+      "patterns": [
+        "postgresql",
+        "postgres",
+        "постгрес"
+      ]
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "category": "hard",
+      "patterns": [
+        "clickhouse",
+        "click\\s+house"
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "category": "hard",
+      "patterns": [
+        "oracle(?:\\s+database)?"
+      ]
+    },
+    {
+      "id": "ms_sql",
+      "name": "MS SQL Server",
+      "category": "hard",
+      "patterns": [
+        "ms\\s*sql(?:\\s+server)?",
+        "microsoft\\s+sql\\s+server",
+        "mssql",
+        "sql\\s+server"
+      ]
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "category": "hard",
+      "patterns": [
+        "mysql"
+      ]
+    },
+    {
+      "id": "power_bi",
+      "name": "Power BI",
+      "category": "hard",
+      "patterns": [
+        "power\\s*bi",
+        "powerbi"
+      ]
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau",
+      "category": "hard",
+      "patterns": [
+        "tableau"
+      ]
+    },
+    {
+      "id": "qlik",
+      "name": "Qlik",
+      "category": "hard",
+      "patterns": [
+        "qlik(?:\\s*sense|view)?"
+      ]
+    },
+    {
+      "id": "superset",
+      "name": "Apache Superset",
+      "category": "hard",
+      "patterns": [
+        "(?:apache\\s+)?superset"
+      ]
+    },
+    {
+      "id": "datalens",
+      "name": "DataLens",
+      "category": "hard",
+      "patterns": [
+        "data\\s*lens"
+      ]
+    },
+    {
+      "id": "bi",
+      "name": "BI и визуализация",
+      "category": "hard",
+      "patterns": [
+        "(?<!power )bi(?:\\s*[- ]\\s*систем\\w*)?",
+        "бизнес[ -]аналитическ\\w*\\s+систем\\w*",
+        "визуализац\\w*\\s+данных"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "name": "Дашборды",
+      "category": "hard",
+      "patterns": [
+        "дашборд\\w*",
+        "dashboard\\w*"
+      ]
+    },
+    {
+      "id": "statistics",
+      "name": "Статистика",
+      "category": "hard",
+      "patterns": [
+        "(?:математическ\\w*|прикладн\\w*)?\\s*статистик\\w*",
+        "statistics",
+        "теори\\w*\\s+вероятност\\w*"
+      ]
+    },
+    {
+      "id": "ab_test",
+      "name": "A/B-тестирование",
+      "category": "hard",
+      "patterns": [
+        "a\\s*[/\\\\-]\\s*b(?:\\s*[- ]?\\s*тест\\w*|\\s*testing)?",
+        "аб[ -]тест\\w*",
+        "а\\s*/\\s*б[ -]?\\s*тест\\w*"
+      ]
+    },
+    {
+      "id": "hypothesis",
+      "name": "Проверка гипотез",
+      "category": "hard",
+      "patterns": [
+        "провер\\w*\\s+гипотез\\w*",
+        "тестирован\\w*\\s+гипотез\\w*",
+        "hypothesis\\s+testing",
+        "формулиров\\w*\\s+гипотез\\w*"
+      ]
+    },
+    {
+      "id": "product_metrics",
+      "name": "Продуктовые метрики",
+      "category": "hard",
+      "patterns": [
+        "продуктов\\w*\\s+метрик\\w*",
+        "product\\s+metrics",
+        "retention",
+        "ltv",
+        "cac",
+        "dau",
+        "mau",
+        "churn",
+        "arpu",
+        "когортн\\w*\\s+анализ\\w*",
+        "воронк\\w*\\s+конверси\\w*"
+      ]
+    },
+    {
+      "id": "unit_economics",
+      "name": "Юнит-экономика",
+      "category": "hard",
+      "patterns": [
+        "юнит[ -]?экономик\\w*",
+        "unit\\s+economics"
+      ]
+    },
+    {
+      "id": "customer_journey",
+      "name": "CJM",
+      "category": "hard",
+      "patterns": [
+        "cjm",
+        "customer\\s+journey\\s+map\\w*",
+        "карт\\w*\\s+клиентск\\w*\\s+пут\\w*"
+      ]
+    },
+    {
+      "id": "web_analytics",
+      "name": "Веб-аналитика",
+      "category": "hard",
+      "patterns": [
+        "веб[ -]аналитик\\w*",
+        "google\\s+analytics",
+        "яндекс\\.?\\s*метрик\\w*",
+        "amplitude",
+        "mixpanel"
+      ]
+    },
+    {
+      "id": "bpmn",
+      "name": "BPMN",
+      "category": "hard",
+      "patterns": [
+        "bpmn"
+      ]
+    },
+    {
+      "id": "uml",
+      "name": "UML",
+      "category": "hard",
+      "patterns": [
+        "uml"
+      ]
+    },
+    {
+      "id": "erd",
+      "name": "ERD / ER-моделирование",
+      "category": "hard",
+      "patterns": [
+        "erd",
+        "er[ -]моделир\\w*",
+        "er[ -]диаграмм\\w*",
+        "entity[ -]relationship"
+      ]
+    },
+    {
+      "id": "process_model",
+      "name": "Моделирование бизнес-процессов",
+      "category": "hard",
+      "patterns": [
+        "моделир\\w*\\s+(?:бизнес[ -])?процесс\\w*",
+        "описан\\w*\\s+бизнес[ -]процесс\\w*",
+        "process\\s+modeling",
+        "as[ -]is",
+        "to[ -]be"
+      ]
+    },
+    {
+      "id": "requirement_analysis",
+      "name": "Анализ и формализация требований",
+      "category": "hard",
+      "patterns": [
+        "(?:сбор|анализ|формализац\\w*|выявлен\\w*|декомпозиц\\w*|управлен\\w*)\\s+(?:бизнес[ -]|функциональн\\w*\\s+)?требован\\w*",
+        "requirements\\s+(?:analysis|elicitation|management)",
+        "user\\s+stor(?:y|ies)",
+        "use\\s+case\\w*",
+        "пользовательск\\w*\\s+истори\\w*"
+      ]
+    },
+    {
+      "id": "jira",
+      "name": "Jira",
+      "category": "hard",
+      "patterns": [
+        "jira"
+      ]
+    },
+    {
+      "id": "confluence",
+      "name": "Confluence",
+      "category": "hard",
+      "patterns": [
+        "confluence"
+      ]
+    },
+    {
+      "id": "agile",
+      "name": "Agile / Scrum / Kanban",
+      "category": "hard",
+      "patterns": [
+        "agile",
+        "scrum",
+        "kanban",
+        "скрам",
+        "канбан"
+      ]
+    },
+    {
+      "id": "api",
+      "name": "API / интеграции",
+      "category": "hard",
+      "patterns": [
+        "api",
+        "rest(?:\\s*api)?",
+        "soap",
+        "интеграц\\w*\\s+систем\\w*"
+      ]
+    },
+    {
+      "id": "json_xml",
+      "name": "JSON / XML",
+      "category": "hard",
+      "patterns": [
+        "json",
+        "xml"
+      ]
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "hard",
+      "patterns": [
+        "git",
+        "github",
+        "gitlab"
+      ]
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "category": "hard",
+      "patterns": [
+        "linux",
+        "unix"
+      ]
+    },
+    {
+      "id": "etl",
+      "name": "ETL / ELT",
+      "category": "hard",
+      "patterns": [
+        "etl",
+        "elt",
+        "пайплайн\\w*\\s+данных"
+      ]
+    },
+    {
+      "id": "dwh",
+      "name": "DWH / хранилища данных",
+      "category": "hard",
+      "patterns": [
+        "dwh",
+        "data\\s+warehouse",
+        "хранилищ\\w*\\s+данных"
+      ]
+    },
+    {
+      "id": "airflow",
+      "name": "Airflow",
+      "category": "hard",
+      "patterns": [
+        "(?:apache\\s+)?airflow"
+      ]
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "category": "hard",
+      "patterns": [
+        "(?:apache\\s+)?spark",
+        "pyspark"
+      ]
+    },
+    {
+      "id": "kafka",
+      "name": "Kafka",
+      "category": "hard",
+      "patterns": [
+        "(?:apache\\s+)?kafka"
+      ]
+    },
+    {
+      "id": "pandas",
+      "name": "pandas",
+      "category": "hard",
+      "patterns": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "numpy",
+      "name": "NumPy",
+      "category": "hard",
+      "patterns": [
+        "numpy"
+      ]
+    },
+    {
+      "id": "ml",
+      "name": "Machine learning",
+      "category": "hard",
+      "patterns": [
+        "machine\\s+learning",
+        "машинн\\w*\\s+обучен\\w*",
+        "ml"
+      ]
+    },
+    {
+      "id": "data_quality",
+      "name": "Качество данных",
+      "category": "hard",
+      "patterns": [
+        "качеств\\w*\\s+данных",
+        "data\\s+quality",
+        "валидац\\w*\\s+данных"
+      ]
+    },
+    {
+      "id": "data_modeling",
+      "name": "Моделирование данных",
+      "category": "hard",
+      "patterns": [
+        "моделир\\w*\\s+данных",
+        "data\\s+modeling",
+        "проектирован\\w*\\s+баз\\w*\\s+данных"
+      ]
+    },
+    {
+      "id": "financial",
+      "name": "Финансовый анализ",
+      "category": "hard",
+      "patterns": [
+        "финансов\\w*\\s+анализ\\w*",
+        "финансов\\w*\\s+моделир\\w*",
+        "financial\\s+analysis"
+      ]
+    },
+    {
+      "id": "bank_domain",
+      "name": "Банковские продукты / домен",
+      "category": "hard",
+      "patterns": [
+        "банковск\\w*\\s+продукт\\w*",
+        "банковск\\w*\\s+процесс\\w*",
+        "платежн\\w*\\s+систем\\w*",
+        "кредитн\\w*\\s+продукт\\w*"
+      ]
+    },
+    {
+      "id": "english",
+      "name": "Английский язык",
+      "category": "hard",
+      "patterns": [
+        "английск\\w*\\s+язык\\w*",
+        "english(?:\\s+language)?",
+        "английск\\w*\\s+(?:от\\s+)?[abсc][12]"
+      ]
+    },
+    {
+      "id": "presentation_tools",
+      "name": "PowerPoint",
+      "category": "hard",
+      "patterns": [
+        "power\\s*point"
+      ]
+    },
+    {
+      "id": "drawio",
+      "name": "draw.io / Visio",
+      "category": "hard",
+      "patterns": [
+        "draw\\.io",
+        "visio"
+      ]
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "category": "hard",
+      "patterns": [
+        "figma"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Качественные исследования",
+      "category": "hard",
+      "patterns": [
+        "cust\\s*dev",
+        "customer\\s+development",
+        "качественн\\w*\\s+исследован\\w*",
+        "глубинн\\w*\\s+интервью",
+        "ux[ -]исследован\\w*"
+      ]
+    },
+    {
+      "id": "econometrics",
+      "name": "Эконометрика",
+      "category": "hard",
+      "patterns": [
+        "эконометрик\\w*",
+        "econometrics"
+      ]
+    },
+    {
+      "id": "communication",
+      "name": "Коммуникация",
+      "category": "soft",
+      "patterns": [
+        "коммуникативн\\w*\\s+навык\\w*",
+        "коммуникабельн\\w*",
+        "коммуникационн\\w*\\s+навык\\w*",
+        "communication\\s+skills?",
+        "грамотн\\w*\\s+(?:устн\\w*\\s+и\\s+)?письменн\\w*\\s+реч\\w*"
+      ]
+    },
+    {
+      "id": "teamwork",
+      "name": "Командная работа",
+      "category": "soft",
+      "patterns": [
+        "работ\\w*\\s+в\\s+команд\\w*",
+        "командн\\w*\\s+работ\\w*",
+        "teamwork",
+        "team\\s+player"
+      ]
+    },
+    {
+      "id": "analytical_thinking",
+      "name": "Аналитическое мышление",
+      "category": "soft",
+      "patterns": [
+        "аналитическ\\w*\\s+мышл\\w*",
+        "аналитическ\\w*\\s+склад\\w*\\s+ум\\w*",
+        "analytical\\s+thinking"
+      ]
+    },
+    {
+      "id": "systems_thinking",
+      "name": "Системное мышление",
+      "category": "soft",
+      "patterns": [
+        "системн\\w*\\s+мышл\\w*",
+        "systems?\\s+thinking"
+      ]
+    },
+    {
+      "id": "critical_thinking",
+      "name": "Критическое мышление",
+      "category": "soft",
+      "patterns": [
+        "критическ\\w*\\s+мышл\\w*",
+        "critical\\s+thinking"
+      ]
+    },
+    {
+      "id": "attention",
+      "name": "Внимание к деталям",
+      "category": "soft",
+      "patterns": [
+        "внимательн\\w*",
+        "внимани\\w*\\s+к\\s+детал\\w*",
+        "attention\\s+to\\s+detail"
+      ]
+    },
+    {
+      "id": "perseverance",
+      "name": "Усидчивость",
+      "category": "soft",
+      "patterns": [
+        "усидчивост\\w*",
+        "усидчив(?:ый|ая|ые|ым|ыми)"
+      ]
+    },
+    {
+      "id": "responsibility",
+      "name": "Ответственность",
+      "category": "soft",
+      "patterns": [
+        "ответственность",
+        "ответственн\\w*\\s+подход",
+        "accountability",
+        "ответственен"
+      ]
+    },
+    {
+      "id": "initiative",
+      "name": "Инициативность",
+      "category": "soft",
+      "patterns": [
+        "инициативност\\w*",
+        "проактивност\\w*",
+        "проактивн\\w*\\s+подход",
+        "proactiv\\w*"
+      ]
+    },
+    {
+      "id": "independence",
+      "name": "Самостоятельность",
+      "category": "soft",
+      "patterns": [
+        "самостоятельност\\w*",
+        "самостоятельн\\w*\\s+(?:работ\\w*|принима\\w*\\s+решени\\w*)",
+        "independent\\s+work"
+      ]
+    },
+    {
+      "id": "adaptability",
+      "name": "Адаптивность",
+      "category": "soft",
+      "patterns": [
+        "адаптивност\\w*",
+        "гибкост\\w*\\s+мышл\\w*",
+        "адаптир\\w*\\s+к\\s+изменен\\w*",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "learning",
+      "name": "Обучаемость",
+      "category": "soft",
+      "patterns": [
+        "обучаемост\\w*",
+        "быстро\\s+обуча\\w*",
+        "желани\\w*\\s+учиться",
+        "learning\\s+agility"
+      ]
+    },
+    {
+      "id": "organization",
+      "name": "Самоорганизация и приоритизация",
+      "category": "soft",
+      "patterns": [
+        "самоорганизац\\w*",
+        "тайм[ -]менеджмент\\w*",
+        "time\\s+management",
+        "приоритизац\\w*",
+        "расставля\\w*\\s+приоритет\\w*"
+      ]
+    },
+    {
+      "id": "negotiation",
+      "name": "Переговоры и аргументация",
+      "category": "soft",
+      "patterns": [
+        "навык\\w*\\s+переговор\\w*",
+        "веден\\w*\\s+переговор\\w*",
+        "аргументир\\w*\\s+(?:позиц\\w*|точк\\w*\\s+зрен\\w*)",
+        "negotiation\\s+skills?"
+      ]
+    },
+    {
+      "id": "stakeholders",
+      "name": "Взаимодействие со стейкхолдерами",
+      "category": "soft",
+      "patterns": [
+        "стейкхолдер\\w*",
+        "stakeholder\\w*\\s+(?:management|communication)",
+        "взаимодейств\\w*\\s+с\\s+(?:бизнес[ -])?заказчик\\w*"
+      ]
+    },
+    {
+      "id": "presentation",
+      "name": "Презентация результатов",
+      "category": "soft",
+      "patterns": [
+        "презентац\\w*\\s+результат\\w*",
+        "презентационн\\w*\\s+навык\\w*",
+        "presentation\\s+skills?",
+        "объясня\\w*\\s+сложн\\w*\\s+прост\\w*\\s+язык\\w*"
+      ]
+    },
+    {
+      "id": "problem_solving",
+      "name": "Решение проблем",
+      "category": "soft",
+      "patterns": [
+        "решени\\w*\\s+проблем\\w*",
+        "problem\\s+solving",
+        "поиск\\w*\\s+решени\\w*"
+      ]
+    },
+    {
+      "id": "leadership",
+      "name": "Лидерство и менторство",
+      "category": "soft",
+      "patterns": [
+        "лидерств\\w*",
+        "лидерск\\w*\\s+качеств\\w*",
+        "менторств\\w*",
+        "наставничеств\\w*",
+        "mentoring",
+        "leadership"
+      ]
+    },
+    {
+      "id": "stress",
+      "name": "Стрессоустойчивость",
+      "category": "soft",
+      "patterns": [
+        "стрессоустойчивост\\w*",
+        "stress\\s+resistance"
+      ]
+    },
+    {
+      "id": "result",
+      "name": "Ориентация на результат",
+      "category": "soft",
+      "patterns": [
+        "ориентир\\w*\\s+на\\s+результат\\w*",
+        "ориентац\\w*\\s+на\\s+результат\\w*",
+        "result[ -]oriented"
+      ]
+    },
+    {
+      "id": "multitasking",
+      "name": "Многозадачность",
+      "category": "soft",
+      "patterns": [
+        "многозадачност\\w*",
+        "multitasking"
+      ]
+    },
+    {
+      "id": "empathy",
+      "name": "Эмпатия",
+      "category": "soft",
+      "patterns": [
+        "эмпати\\w*",
+        "empathy"
+      ]
+    },
+    {
+      "id": "creativity",
+      "name": "Креативность",
+      "category": "soft",
+      "patterns": [
+        "креативност\\w*",
+        "творческ\\w*\\s+мышл\\w*",
+        "creativity"
+      ]
+    },
+    {
+      "id": "idef0",
+      "name": "IDEF0",
+      "category": "hard",
+      "patterns": [
+        "idef[ -]?0"
+      ]
+    },
+    {
+      "id": "process_analysis",
+      "name": "Анализ бизнес-процессов",
+      "category": "hard",
+      "patterns": [
+        "анализ(?:а|у|ом|е)?\\s+бизнес[ -]процесс\\w*",
+        "business process analysis"
+      ]
+    },
+    {
+      "id": "process_optimization",
+      "name": "Оптимизация процессов",
+      "category": "hard",
+      "patterns": [
+        "оптимизаци\\w*\\s+(?:бизнес[ -])?процесс\\w*",
+        "(?:business )?process optimi[sz]ation"
+      ]
+    },
+    {
+      "id": "development_process",
+      "name": "Процессы разработки",
+      "category": "hard",
+      "patterns": [
+        "(?:понимани\\w*|знани\\w*)\\s+(?:жизненн\\w*\\s+цикл\\w*|процесс\\w*|этап\\w*)\\s+разработки",
+        "sdlc",
+        "software development life ?cycle"
+      ]
+    },
+    {
+      "id": "technical_spec",
+      "name": "Подготовка технических заданий",
+      "category": "hard",
+      "patterns": [
+        "(?:подготовк\\w*|разработк\\w*|написани\\w*|составлени\\w*|формировани\\w*)\\s+(?:техническ\\w*\\s+задани\\w*|тз)"
+      ]
+    },
+    {
+      "id": "task_setting",
+      "name": "Постановка задач",
+      "category": "hard",
+      "patterns": [
+        "постановк\\w*\\s+задач\\w*",
+        "ставить\\s+задачи\\s+(?:команде|разработчикам|аналитикам)"
+      ]
+    },
+    {
+      "id": "kyc",
+      "name": "KYC",
+      "category": "hard",
+      "patterns": [
+        "kyc",
+        "know your customer"
+      ]
+    },
+    {
+      "id": "aml",
+      "name": "AML",
+      "category": "hard",
+      "patterns": [
+        "aml",
+        "anti[ -]money laundering",
+        "под/фт"
+      ]
+    },
+    {
+      "id": "bank_regulation",
+      "name": "Банковское регулирование",
+      "category": "hard",
+      "patterns": [
+        "115\\s*[- ]\\s*фз",
+        "банковск\\w*\\s+регуляторик\\w*",
+        "нормативн\\w*\\s+акт\\w*\\s+(?:банка россии|цб рф)",
+        "требовани\\w*\\s+(?:банка россии|цб рф)"
+      ]
+    },
+    {
+      "id": "business_analysis",
+      "name": "Бизнес-анализ",
+      "category": "hard",
+      "patterns": [
+        "бизнес[ -]анализ(?:а|у|ом|е)?",
+        "business analysis"
+      ]
+    },
+    {
+      "id": "data_analysis",
+      "name": "Анализ данных",
+      "category": "hard",
+      "patterns": [
+        "анализ(?:а|у|ом|е)?\\s+данных",
+        "data analysis"
+      ]
+    },
+    {
+      "id": "large_datasets",
+      "name": "Работа с большими массивами данных",
+      "category": "hard",
+      "patterns": [
+        "работ\\w*\\s+с\\s+(?:большими|крупными|значительными)\\s+(?:массивами|объемами|наборами)\\s+данных",
+        "work(?:ing)? with large data ?sets"
+      ]
+    },
+    {
+      "id": "presentation_preparation",
+      "name": "Подготовка презентаций",
+      "category": "hard",
+      "patterns": [
+        "(?:подготовк\\w*|создани\\w*|оформлени\\w*|составлени\\w*)\\s+(?:[а-я-]+(?:ых|их|ой|ей|ую|юю|ые|ие)\\s+){0,4}презентаци\\w*"
+      ]
+    },
+    {
+      "id": "structured_thinking",
+      "name": "Структурность мышления",
+      "category": "soft",
+      "patterns": [
+        "структурн(?:ость|ости|остью)(?!\\s+(?:данных|текст\\w*|информаци\\w*|документ\\w*|код\\w*|отчет\\w*|запрос\\w*|материал\\w*|изложени\\w*))",
+        "структур(?:н|ированн)\\w*\\s+мышлени\\w*",
+        "структурно\\s+мыслить",
+        "structured thinking"
+      ]
+    }
+  ]
+}
