@@ -37,8 +37,8 @@ def negated(text: str, match: re.Match) -> bool:
     # Узкие эвристики для явного отсутствия требования; сложные отрицания проверяются вручную.
     left = re.split(r"[,;.!?\n]", text[max(0, match.start()-85):match.start()])[-1]
     right = re.split(r"[,;.!?\n]", text[match.end():match.end()+60])[0]
-    return bool(re.search(r"\bне\s+(?:требуется|нужен|нужн\w*|обязательн\w*)\s+(?:\w+\s+){0,4}$", left) or
-                re.match(r"^\s*(?:(?:знание|опыт|навык\w*)\s+)?(?:не\s+(?:требуется|нужен|нужн\w*|обязательн\w*))\b", right))
+    return bool(re.search(r"\bне\s+(?:требу(?:ется|ются)|нужен|нужн\w*|обязательн\w*)\s+(?:\w+\s+){0,4}$", left) or
+                re.match(r"^\s*(?:(?:знание|опыт|навык\w*)\s+)?(?:не\s+(?:требу(?:ется|ются)|нужен|нужн\w*|обязательн\w*))\b", right))
 
 
 def match_one(skill, texts: list[str], *, tags: bool = False):

@@ -83,7 +83,8 @@
       "patterns": [
         "postgresql",
         "postgres",
-        "постгрес"
+        "постгрес",
+        "pg[ -]?sql"
       ]
     },
     {
@@ -310,7 +311,8 @@
         "requirements\\s+(?:analysis|elicitation|management)",
         "user\\s+stor(?:y|ies)",
         "use\\s+case\\w*",
-        "пользовательск\\w*\\s+истори\\w*"
+        "пользовательск\\w*\\s+истори\\w*",
+        "(?:написани\\w*|согласовани\\w*|документировани\\w*) (?:(?:бизнес-? ?и )?(?:функциональн\\w* |нефункциональн\\w* )|бизнес[ -])?требовани\\w*"
       ]
     },
     {
@@ -692,7 +694,8 @@
         "навык\\w*\\s+переговор\\w*",
         "веден\\w*\\s+переговор\\w*",
         "аргументир\\w*\\s+(?:позиц\\w*|точк\\w*\\s+зрен\\w*)",
-        "negotiation\\s+skills?"
+        "negotiation\\s+skills?",
+        "(?:умени\\w*|способност\\w*|уме(?:ть|ете|ешь|ет|ю|ют)) договариваться"
       ]
     },
     {
@@ -702,7 +705,8 @@
       "patterns": [
         "стейкхолдер\\w*",
         "stakeholder\\w*\\s+(?:management|communication)",
-        "взаимодейств\\w*\\s+с\\s+(?:бизнес[ -])?заказчик\\w*"
+        "взаимодейств\\w*\\s+с\\s+(?:бизнес[ -])?заказчик\\w*",
+        "согласовани\\w* (?:бизнес[ -])?требований(?: и процессов)? с (?:несколькими |смежными |разными )?подразделениями"
       ]
     },
     {
@@ -883,8 +887,9 @@
       "name": "Анализ данных",
       "category": "hard",
       "patterns": [
-        "анализ(?:а|у|ом|е)?\\s+данных",
-        "data analysis"
+        "(?<!пакет )(?<!пакета )(?<!пакетом )(?<!пакете )анализ(?:а|у|ом|е)?\\s+данных",
+        "data analysis",
+        "data[ -]аналитике"
       ]
     },
     {
@@ -893,7 +898,8 @@
       "category": "hard",
       "patterns": [
         "работ\\w*\\s+с\\s+(?:большими|крупными|значительными)\\s+(?:массивами|объемами|наборами)\\s+данных",
-        "work(?:ing)? with large data ?sets"
+        "work(?:ing)? with large data ?sets",
+        "работ\\w* с (?:большим|крупным|значительным) (?:объемом|массивом|набором) данных"
       ]
     },
     {
@@ -913,6 +919,170 @@
         "структур(?:н|ированн)\\w*\\s+мышлени\\w*",
         "структурно\\s+мыслить",
         "structured thinking"
+      ]
+    },
+    {
+      "id": "greenplum",
+      "name": "Greenplum",
+      "category": "hard",
+      "patterns": [
+        "greenplum"
+      ]
+    },
+    {
+      "id": "nosql",
+      "name": "NoSQL",
+      "category": "hard",
+      "patterns": [
+        "nosql"
+      ]
+    },
+    {
+      "id": "hadoop",
+      "name": "Hadoop",
+      "category": "hard",
+      "patterns": [
+        "hadoop"
+      ]
+    },
+    {
+      "id": "sqlalchemy",
+      "name": "SQLAlchemy",
+      "category": "hard",
+      "patterns": [
+        "sqlalchemy"
+      ]
+    },
+    {
+      "id": "pyodbc",
+      "name": "pyodbc",
+      "category": "hard",
+      "patterns": [
+        "pyodbc"
+      ]
+    },
+    {
+      "id": "openpyxl",
+      "name": "openpyxl",
+      "category": "hard",
+      "patterns": [
+        "openpyxl"
+      ]
+    },
+    {
+      "id": "apscheduler",
+      "name": "APScheduler",
+      "category": "hard",
+      "patterns": [
+        "apscheduler"
+      ]
+    },
+    {
+      "id": "brd",
+      "name": "BRD",
+      "category": "hard",
+      "patterns": [
+        "brd"
+      ]
+    },
+    {
+      "id": "window_functions",
+      "name": "Оконные функции",
+      "category": "hard",
+      "patterns": [
+        "оконн\\w* функци\\w*",
+        "window functions?"
+      ]
+    },
+    {
+      "id": "query_optimization",
+      "name": "Оптимизация запросов",
+      "category": "hard",
+      "patterns": [
+        "оптимизаци\\w* (?:sql[ -])?запрос\\w*",
+        "query optimi[zs]ation"
+      ]
+    },
+    {
+      "id": "data_marts",
+      "name": "Витрины данных",
+      "category": "hard",
+      "patterns": [
+        "витрин\\w* данных",
+        "data[ -]?marts?"
+      ]
+    },
+    {
+      "id": "math_modeling",
+      "name": "Математическое моделирование",
+      "category": "hard",
+      "patterns": [
+        "математическ\\w* моделировани\\w*",
+        "mathematical modell?ing"
+      ]
+    },
+    {
+      "id": "reporting",
+      "name": "Подготовка отчётности",
+      "category": "hard",
+      "patterns": [
+        "(?:формировани\\w*|подготовк\\w*|автоматизаци\\w*|разработк\\w*) (?:выгрузок и )?(?:\\w+ )?отчетност\\w*"
+      ]
+    },
+    {
+      "id": "excel_toolpak",
+      "name": "Пакет анализа данных Excel",
+      "category": "hard",
+      "patterns": [
+        "excel.{0,100}\\bпакет\\w* анализа данных",
+        "analysis toolpak"
+      ]
+    },
+    {
+      "id": "financial_accounting",
+      "name": "Финансовый учёт",
+      "category": "hard",
+      "patterns": [
+        "финансов\\w* учет(?:[ауе]|ом)?",
+        "financial accounting"
+      ]
+    },
+    {
+      "id": "blockchain",
+      "name": "Блокчейн",
+      "category": "hard",
+      "patterns": [
+        "блокчейн\\w*",
+        "blockchain"
+      ]
+    },
+    {
+      "id": "digital_currency",
+      "name": "Цифровые валюты",
+      "category": "hard",
+      "patterns": [
+        "цифров\\w* валют\\w*",
+        "digital currenc(?:y|ies)"
+      ]
+    },
+    {
+      "id": "ai_tools",
+      "name": "Применение ИИ-инструментов",
+      "category": "hard",
+      "patterns": [
+        "(?:ии|ai)[ -]инструмент\\w*",
+        "инструмент\\w* (?:ии|ai|искусственного интеллекта)",
+        "ai tools?"
+      ]
+    },
+    {
+      "id": "discipline",
+      "name": "Дисциплинированность",
+      "category": "soft",
+      "patterns": [
+        "дисциплинированност\\w*",
+        "^дисциплина[.!]?$",
+        "(?:^|(?<=[,;] ))дисциплина(?=,| и (?:умение|навыки|ответственность|готовность|самостоятельность|аккуратность)\\b|$)"
       ]
     }
   ]
