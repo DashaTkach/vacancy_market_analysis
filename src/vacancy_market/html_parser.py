@@ -118,7 +118,9 @@ START = re.compile(
     r"|(?:что )?(?:мы )?(?:ждем|ожидаем) от (?:вас|тебя|кандидата|соискателя|будущего коллеги)"
     r"|что (?:важно(?: для нас)?|нужно|необходимо|мы ожидаем)"
     r"|от (?:вас|тебя|кандидата|соискателя) (?:мы )?(?:ждем|ожидаем)"
-    r"|(?:что )?(?:нам|для нас) важно(?:,? чтобы (?:вы|ты))?|наши ожидания"
+    r"|(?:что )?(?:нам|для нас) важн(?:о|ы)(?:,? чтобы (?:вы|ты))?|наши ожидания"
+    r"|мы (?:ждем|ожидаем),? что (?:ты|вы)"
+    r"|(?:вам|тебе) подойдет (?:эта )?вакансия,? если у (?:вас|тебя) есть"
     r"|вы (?:нам подходите|наш кандидат)|мы (?:ждем|ожидаем)"
     r"|будет (?:плюсом|преимуществом)|requirements|qualifications"
     r"|what (?:we expect|you bring|you need)|must have|nice to have)\s*[:.?!]?\s*$",
@@ -127,7 +129,8 @@ START = re.compile(
 STOP = re.compile(
     r"^(?:(?:(?:ваши|твои|ключевые|основные|должностные) )?(?:обязанности|задачи)"
     r"|чем (?:предстоит|нужно|будете|будешь|ты будешь|вы будете|тебе предстоит|вам предстоит) заниматься"
-    r"|что (?:предстоит|нужно будет|ты будешь|вы будете) делать|условия(?: работы)?"
+    r"|(?:вам|тебе) предстоит(?: заниматься)?"
+    r"|что (?:предстоит|нужно(?: будет)?|ты будешь|вы будете) делать|условия(?: работы)?"
     r"|(?:что )?мы (?:предлагаем|даем)(?: (?:вам|тебе))?|что предлагаем|у нас"
     r"|что (?:мы )?предлагаем (?:взамен|в ответ)|что (?:тебя|вас) ждет"
     r"|о компании|о команде|о проекте|преимущества|бонусы|этапы отбора|responsibilities|benefits"
@@ -136,11 +139,27 @@ STOP = re.compile(
 )
 
 
+def normalize_heading(line: str) -> str:
+    return normalize(line.replace("\u200b", "").replace("\ufeff", "")).lstrip("•-* ")
+
+
+def only_optional_headings(description: str) -> bool:
+    """Сигнал для проверки, если найден только заголовок желательных навыков."""
+    optional = False
+    for line in description.splitlines():
+        heading = normalize_heading(line).partition(":")[0]
+        if START.fullmatch(heading):
+            if not heading.startswith(("будет плюсом", "будет преимуществом", "nice to have")):
+                return False
+            optional = True
+    return optional
+
+
 def extract_requirements(description: str) -> tuple[str, str]:
     result = []
     active = False
     for line in description.splitlines():
-        normalized = normalize(line.replace("\u200b", "").replace("\ufeff", "")).lstrip("•-* ")
+        normalized = normalize_heading(line)
         if START.fullmatch(normalized):
             active = True
             continue

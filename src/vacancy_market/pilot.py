@@ -11,6 +11,7 @@ from pathlib import Path
 from vacancy_market import collection, db_init
 from vacancy_market.analysis import analyze
 from vacancy_market.db_load import load
+from vacancy_market.html_parser import only_optional_headings
 from vacancy_market.common import OUT, RAW, SKILLS, read_json
 
 
@@ -56,6 +57,13 @@ def main(argv=None):
     print(f"\nВакансий с тегами или блоком требований {summary['n_covered']} из {len(records)}.")
     section_count = len(records) - summary["n_no_requirement_section"]
     print(f"Раздел требований распознан у {section_count} из {len(records)}.")
+    missing = [r["vacancy_id"] for r in records if not r["requirement_text"].strip()]
+    optional = [r["vacancy_id"] for r in records if r["requirement_source"] == "description_section"
+                and only_optional_headings(r["description"])]
+    if missing:
+        print("Проверить вручную, нет текста требований — " + ", ".join(missing))
+    if optional:
+        print("Проверить вручную, распознаны только заголовки пожеланий (плюсы) — " + ", ".join(optional))
     print(f"Тегов без совпадений со словарём — {summary['n_unmatched_tag_occurrences']}.")
     print(f"Пилотные результаты в {dest}. Рабочая БД не изменена.")
     return 0
