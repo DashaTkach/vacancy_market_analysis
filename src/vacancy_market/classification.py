@@ -10,7 +10,7 @@ from .common import normalize, ROLES, LEVELS
 
 ROLE_PATTERNS = {
     "business": r"(?<!\w)(?:бизнес[\s\-]*аналитик\w*|аналитик\s+бизнес[\s\-]*процесс\w*|business[\s\-]*analyst)(?!\w)",
-    "product": r"(?<!\w)(?:продуктов\w*\s+аналитик\w*|аналитик\s+продукт\w*|product[\s\-]*analyst)(?!\w)",
+    "product": r"(?<!\w)(?:продуктов\w*\s+аналитик\w*|аналитик\s+продукт\w*|аналитик\s+по\s+продукту|продакт[\s\-]*аналитик|product[\s\-]*analyst)(?!\w)",
     "data": (r"(?<!\w)(?:аналитик\w*\s+данных|(?:data|bi)[\s\-]*analyst|"
              r"(?:data|дата|bi)[\s\-]*аналитик\w*)(?!\w)"),
 }

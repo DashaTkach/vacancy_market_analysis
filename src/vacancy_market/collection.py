@@ -72,6 +72,34 @@ def evaluate(raw: bytes, filename: str, captured_at: str, source_kind: str, empl
     return result, audit_row("included", reason, filename, result, query)
 
 
+def add_reviewed(folder, decisions, employers, overrides, records, audit):
+    """Решения применяются только к проверенному снимку, исходные файлы не меняются."""
+    if not decisions.exists() or not folder.is_dir():
+        return
+    with decisions.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            key = row["vacancy_id"]
+            if row["decision"] != "include" or not key.isascii() or not key.isdigit() or key in records:
+                continue
+            path = folder / (key + ".html")
+            meta = folder / (key + ".json")
+            if not (path.is_file() and meta.is_file()):
+                continue
+            data = read_json(meta)
+            raw = path.read_bytes()
+            if (data["vacancy_id"] != key or hashlib.sha256(raw).hexdigest() != row["source_sha256"]
+                    or data["source_sha256"] != row["source_sha256"]):
+                raise ValueError(f"Изменилась карточка {key}. Нужна повторная проверка.")
+            decision = {**row, **{k: v for k, v in overrides.get(key, {}).items() if v}}
+            result, log = evaluate(raw, path.name, data["captured_at"], "saved_html", employers,
+                                   {key: decision}, url=data["url"])
+            if result:
+                if result["vacancy_id"] != key:
+                    raise ValueError(f"Не совпадает ID {key}")
+                records[key] = result
+            audit.append(log)
+
+
 def collect_offline(directory, employers, overrides):
     if not directory.is_dir():
         raise ValueError(f"Не найдена папка: {directory}")
@@ -111,6 +139,9 @@ def collect_offline(directory, employers, overrides):
             audit.append(log)
         except OSError as exc:
             audit.append(audit_row("parse_error", f"Не удалось прочитать: {exc}", name))
+    if directory.resolve() == RAW.resolve():
+        add_reviewed(OUT / "catalog_review", CONFIG.parent / "review_32.csv",
+                     employers, overrides, records, audit)
     return list(records.values()), audit, candidates, "completed"
 
 
