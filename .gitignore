@@ -4,7 +4,6 @@ __pycache__/
 *.py[cod]
 .coverage
 .env
-*.sqlite
 *.sqlite3
 *.sqlite3-*
 data/raw/*
