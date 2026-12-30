@@ -56,3 +56,53 @@ class TestCards(unittest.TestCase):
             self.assertEqual(len(list(Path(tmp).glob("*.html"))), 3)
             tabs[1].content.assert_not_called()
             tabs[2].content.assert_called_once()
+
+    def test_continuous_queue(self):
+        rows = [dict(self.rows[i % 3], vacancy_id=str(i+1)) for i in range(41)]
+        queue = choose(rows + rows, None)
+        self.assertEqual(len(queue), 41)
+        self.assertEqual(len(choose(rows, None, 10)), 31)
+        self.assertEqual(render(queue, True).count('target="_blank"'), 41)
+        self.assertNotIn("Enter", render(queue, True))
+        self.assertIn("Enter", render(queue))
+
+    def test_watch_opened_tabs(self):
+        from unittest.mock import Mock
+        from vacancy_market.cards import watch
+        index = Mock(url="file:///cards.html")
+        index.is_closed.return_value = False
+        index.wait_for_timeout.side_effect = [None, RuntimeError("unexpected loop")]
+        tabs = [Mock(url=canonical_url(r["vacancy_id"])) for r in self.rows]
+        for tab, row in zip(tabs, self.rows):
+            tab.is_closed.return_value = False
+            tab.content.return_value = (Path(__file__).parent / "fixtures" /
+                                        (row["vacancy_id"] + ".html")).read_text("utf-8")
+        other = Mock(url="https://hh.ru/vacancy/888")
+        other.is_closed.return_value = False
+        index.context.pages = [index, other, *tabs]
+        queue = choose(self.rows, None)
+        with tempfile.TemporaryDirectory() as tmp:
+            watch(index, queue, Path(tmp), self.banks, {}, RuntimeError)
+            self.assertFalse(queue)
+            self.assertEqual(len(list(Path(tmp).glob("*.html"))), 3)
+        other.content.assert_not_called()
+        other.close.assert_not_called()
+        for tab in tabs:
+            tab.close.assert_called_once()
+        self.assertEqual(index.evaluate.call_count, 3)
+
+    def test_watch_keeps_invalid_tab(self):
+        from unittest.mock import Mock
+        from vacancy_market.cards import watch
+        index = Mock(url="file:///cards.html")
+        index.is_closed.side_effect = [False, True]
+        tab = Mock(url=canonical_url("900000001"))
+        tab.is_closed.return_value = False
+        tab.content.return_value = "<html></html>"
+        index.context.pages = [index, tab]
+        queue = choose(self.rows, 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            watch(index, queue, Path(tmp), self.banks, {}, RuntimeError)
+            self.assertEqual(len(queue), 1)
+            self.assertFalse(list(Path(tmp).iterdir()))
+            tab.close.assert_not_called()
