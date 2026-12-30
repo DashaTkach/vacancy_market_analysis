@@ -155,10 +155,30 @@ def only_optional_headings(description: str) -> bool:
     return optional
 
 
+def section_lines(description: str):
+    """Исправляем только явное противоречие между заголовком и первым пунктом."""
+    lines = description.splitlines()
+    for i, line in enumerate(lines):
+        heading = normalize_heading(line)
+        if i + 1 < len(lines) and (START.fullmatch(heading) or STOP.fullmatch(heading)):
+            following = normalize_heading(lines[i + 1])
+            if START.fullmatch(heading) and re.match(
+                    r"оформление (?:на |по )?(?:срочный |бессрочный )?трудов\w* договор", following):
+                yield "Условия"
+                continue
+            if heading.startswith("чем предстоит заниматься") and following.startswith("высшее образование"):
+                # Для смены раздела нужны также явные требования к опыту или знаниям.
+                if any(re.match(r"(?:опыт работы|(?:отличное )?знание)\b", normalize_heading(item))
+                       for item in lines[i + 2:i + 4]):
+                    yield "Требования"
+                    continue
+        yield line
+
+
 def extract_requirements(description: str) -> tuple[str, str]:
     result = []
     active = False
-    for line in description.splitlines():
+    for line in section_lines(description):
         normalized = normalize_heading(line)
         if START.fullmatch(normalized):
             active = True

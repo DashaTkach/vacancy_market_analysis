@@ -334,7 +334,7 @@ def candidate_status(row, companies, saved, rejected, overrides):
     return "candidate", "matching_title_and_company"
 
 
-def hh_search_link(role, config, sector):
+def hh_search_link(role, config, sector, *, companies=(), terms=(), page=0):
     def group(field, words):
         return "(" + " OR ".join(field + ':"' + x.replace('"', '') + '"' for x in words) + ")"
 
@@ -345,8 +345,38 @@ def hh_search_link(role, config, sector):
     if sector == "fintech":
         query += " AND " + group("COMPANY_NAME", ["финтех", "fintech", "Точка", "ЮMoney", "НСПК",
                                                    "Сравни", "ЦФТ", "Диасофт", "Банки.ру", "CloudPayments"])
-    return "https://hh.ru/search/vacancy?" + urlencode(dict(text=query, area=config["area"],
-        period=config["period_days"], items_on_page=50, order_by="publication_time"))
+    if companies:
+        query += " AND " + group("COMPANY_NAME", companies)
+    if terms:
+        query += " AND " + group("NAME", terms)
+    params = dict(text=query, area=config["area"], period=config["period_days"],
+                  items_on_page=50, order_by="publication_time")
+    if page:
+        params["page"] = page
+    return "https://hh.ru/search/vacancy?" + urlencode(params)
+
+
+def extra_queries(config):
+    finance = ("Т-Банк", "Т-Технологии", "Точка", "Яндекс Банк", "Яндекс Финтех", "ЮMoney",
+               "Сравни", "Банки.ру", "БКС", "Финам", "Московская биржа", "НСПК", "CloudPayments")
+    banks = ("ВТБ", "Альфа-Банк", "МТС Банк", "Совкомбанк", "Райффайзенбанк", "Газпромбанк",
+             "Россельхозбанк", "Уралсиб", "ПСБ", "ОТП Банк", "Т-Банк")
+    junior = ("junior", "младший", "стажер", "стажёр", "intern", "trainee")
+    def url(role, **kwargs):
+        return hh_search_link(role, config, "all", **kwargs)
+
+    return [
+        ("product_start_01.html", "Продуктовая аналитика · начало карьеры", url("product", terms=junior)),
+        ("product_fin_01.html", "Продуктовая аналитика · финтех и инвестиции", url("product", companies=finance)),
+        ("product_banks_01.html", "Продуктовая аналитика · другие банки", url("product", companies=banks)),
+        ("data_fin_01.html", "Аналитика данных · финтех и инвестиции", url("data", companies=finance)),
+        ("data_banks_01.html", "Аналитика данных · другие банки", url("data", companies=banks)),
+        ("business_02.html", "Бизнес-анализ · банки, вторая страница", hh_search_link("business", config, "bank", page=1)),
+        ("business_fin_01.html", "Бизнес-анализ · финтех и инвестиции", url("business", companies=finance)),
+        ("product_all_01.html", "Продуктовая аналитика · все компании", url("product")),
+        ("product_all_02.html", "Продуктовая аналитика · все компании, вторая страница", url("product", page=1)),
+        ("data_all_01.html", "Аналитика данных · все компании", url("data")),
+    ]
 
 
 def link(url, label):
@@ -402,6 +432,16 @@ summary{font-size:17px;font-weight:600;cursor:pointer}details{overflow:auto}stro
         parts.append(f'<tr><td><b>{NAMES[role]}</b></td><td>{summary["by_role"][role]} / {target}</td>' +
                      ''.join('<td>' + link(hh_search_link(role, config, s), "Открыть") + '</td>'
                              for s in ("bank", "fintech", "all")) + '</tr>')
+    parts.append('</tbody></table></div>')
+    parts.append('<h2>Добор выборки</h2><p>Откройте нужные запросы. Проверьте регион, период и номер '
+                 'страницы. Сохраните непустую выдачу в data/search под указанным именем. '
+                 'Фильтры работодателей и ролей действуют и для общего поиска.</p>')
+    states = {p.get("file"): p for p in summary.get("pages", [])}
+    parts.append('<div class="panel"><table><thead><tr><th>Поиск на HH</th><th>Файл</th>'
+                 '<th>Ссылок в файле</th></tr></thead><tbody>')
+    for name, title, url in extra_queries(config):
+        count = states.get(name, {}).get("unique_ids", "—")
+        parts.append(f'<tr><td>{link(url, title)}</td><td><code>{name}</code></td><td>{count}</td></tr>')
     parts.append('</tbody></table></div>')
     parts.append('<h2>Проверка выдачи</h2><ol>'
                  '<li>Откройте поиск и сохраните страницу списка вакансий через Ctrl+S в '
