@@ -1,18 +1,26 @@
-"""Локальный интерфейс. Только чтение SQLite и пилотного JSON."""
+"""Локальный дашборд рынка аналитиков, сравнение срезов и обновление базы."""
 from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import sqlite3
 import webbrowser
 from collections import defaultdict
 from contextlib import closing
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from .analysis import extract, load_dictionary
 from .common import DB, OUT, ROOT, SKILLS, normalize, read_json, utc_now, validate_record
 from .database import check_schema
+from . import market
+from .dashboard_jobs import UpdateJob
+from .regions import region_of
+
+TOKEN = secrets.token_urlsafe(32)
+JOB = UpdateJob()
 
 PILOT = OUT / "pilot" / "vacancies.json"
 WEB = ROOT / "web"
@@ -22,6 +30,21 @@ ASSETS = {
     "/dashboard.css": ("dashboard.css", "text/css"),
     "/dashboard.js": ("dashboard.js", "text/javascript"),
 }
+
+
+def runs():
+    """В выборку источников входят только опубликованные срезы."""
+    folder = market.current_run() if DB == market.DB else None
+    result = {}
+    while folder:
+        if folder.name in result or folder.is_symlink():
+            raise ValueError("Нарушена история срезов")
+        meta = read_json(folder / "run.json")
+        if meta["name"] != folder.name:
+            raise ValueError("Неправильный идентификатор среза")
+        result[folder.name] = {k: meta[k] for k in ("name", "created_at", "mode", "total", "counts")}
+        folder = market.check_run(meta["previous"]) if meta["previous"] else None
+    return result
 
 
 def read_rows(source):
@@ -36,10 +59,11 @@ def read_rows(source):
         for row in rows:
             validate_record(row)
             tags[row["vacancy_id"]] = list({normalize(tag): tag for tag in row["key_skills"]}.values())
-    elif source == "db":
-        if not DB.is_file():
+    elif source == "db" or source in runs():
+        path = DB if source == "db" else market.check_run(source) / "vacancies.sqlite"
+        if not path.is_file() and source == "db":
             return [], tags
-        with closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        with closing(market.read_db(path)) as conn:
             conn.row_factory = sqlite3.Row
             conn.execute("BEGIN")
             check_schema(conn)
@@ -55,6 +79,14 @@ def read_rows(source):
 
 def snapshot(source):
     rows, tags = read_rows(source)
+    payload = json.dumps([rows, {r["vacancy_id"]: tags.get(r["vacancy_id"], []) for r in rows}],
+                         ensure_ascii=False)
+    return dict(calculate(payload, market.digest(SKILLS)), source=source, updated=utc_now())
+
+
+@lru_cache(maxsize=4)
+def calculate(payload, dictionary_hash):
+    rows, tags = json.loads(payload)
     dictionary = load_dictionary(SKILLS)
     # Те же источники и правила, что и у основного частотного профиля.
     strict, _, evidence, _, covered = extract(rows, tags, dictionary)
@@ -70,11 +102,14 @@ def snapshot(source):
         items.append({
             "id": key, "title": row["title"], "company": row["employer_group"],
             "role": row["role"], "level": row["level"], "source": row["level_source"],
+            "scope": "extended" if (row.get("manual_reason") or "").startswith("Расширенная выборка.") else "core",
+            "region": region_of(row.get("location")),
+            "location": row.get("location") or "", "published": row.get("published_at") or "",
             "experience": row["experience"], "captured": row["captured_at"],
             "covered": key in covered, "section": bool(row["requirement_text"].strip()),
             "skills": sorted(strict[key]), "notes": notes[key],
         })
-    return {"source": source, "updated": utc_now(), "rows": items,
+    return {"rows": items, "dictionary_hash": dictionary_hash,
             "dictionary": {s["id"]: [s["name"], s["category"]] for s in dictionary}}
 
 
@@ -87,30 +122,57 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-                         "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'")
+                         "frame-ancestors 'none'; form-action 'none'; base-uri 'none'; object-src 'none'")
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self):
-        if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+    def json_body(self, data, status=200):
+        self.send_body(json.dumps(data, ensure_ascii=False).encode(), "application/json", status)
+
+    def local(self):
+        return (self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+                and self.headers.get("Sec-Fetch-Site", "none") in ("same-origin", "none"))
+
+    def do_POST(self):
+        origin = f"http://127.0.0.1:{self.server.server_port}"
+        if (not self.local() or self.headers.get("Origin") != origin
+                or self.headers.get("X-Dashboard-Token") != TOKEN):
             return self.send_error(403)
-        if self.headers.get("Sec-Fetch-Site") == "cross-site":
-            return self.send_error(403)
-        url = urlsplit(self.path)
-        if url.path in ASSETS:
-            name, mime = ASSETS[url.path]
-            return self.send_body((WEB / name).read_bytes(), mime)
-        if url.path != "/api/stats":
-            return self.send_error(404)
-        source = parse_qs(url.query, keep_blank_values=True).get("source", ["db"])
-        if source not in (["pilot"], ["db"]):
+        if self.path not in ("/api/init", "/api/online") or self.headers.get("Content-Length", "0") != "0":
             return self.send_error(400)
         try:
-            data = snapshot(source[0])
+            action = self.path.split("/")[-1]
+            if (action == "online") != bool(runs()):
+                return self.json_body({"message": "Состояние базы изменилось. Перечитайте данные."}, 409)
+            if not JOB.start(action):
+                return self.json_body({"message": "Обновление уже выполняется."}, 409)
+            self.json_body(JOB.status(), 202)
+        except (OSError, KeyError, ValueError, TypeError, sqlite3.Error) as exc:
+            print(exc)
+            self.json_body({"message": "Не удалось запустить обновление. Проверьте терминал."}, 500)
+
+    def do_GET(self):
+        if not self.local():
+            return self.send_error(403)
+        url = urlsplit(self.path)
+        try:
+            if url.path in ASSETS:
+                name, mime = ASSETS[url.path]
+                return self.send_body((WEB / name).read_bytes(), mime)
+            if url.path == "/api/session":
+                return self.json_body({"runs": list(runs().values()), "token": TOKEN,
+                                       "job": JOB.status(), "pilot": PILOT.is_file()})
+            if url.path == "/api/job":
+                return self.json_body(JOB.status())
+            if url.path != "/api/stats":
+                return self.send_error(404)
+            source = parse_qs(url.query, keep_blank_values=True).get("source", ["db"])
+            if len(source) != 1 or (source[0] not in ("pilot", "db") and source[0] not in runs()):
+                return self.send_error(400)
+            self.json_body(snapshot(source[0]))
         except (sqlite3.Error, OSError, TypeError, ValueError, KeyError, AttributeError) as err:
             print("Ошибка чтения данных —", err)
-            return self.send_error(500, "Check the data source")
-        self.send_body(json.dumps(data, ensure_ascii=False).encode(), "application/json")
+            self.send_error(500, "Check the data source")
 
 
 def cli():

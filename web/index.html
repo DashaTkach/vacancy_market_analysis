@@ -3,51 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Статистика вакансий · Банки и финтех</title>
+  <title>Вакансии аналитиков · Банки и финтех</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="dashboard.css">
   <script defer src="dashboard.js"></script>
 </head>
 <body>
   <header>
     <div class="wrap row">
-      <div class="brand"><svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><rect y="17" width="8" height="16" rx="2" fill="#70e0ca"/><rect x="12" y="9" width="8" height="24" rx="2" fill="#eefaff"/><rect x="24" y="1" width="8" height="32" rx="2" fill="#a2aeff"/></svg>Банки и финтех</div>
+      <div class="brand"><svg viewBox="0 0 34 32" width="31" height="30" aria-hidden="true"><rect y="14" width="8" height="18" rx="2" fill="#68e5c4"/><rect x="12" y="0" width="8" height="32" rx="2" fill="#fff"/><rect x="24" y="7" width="8" height="25" rx="2" fill="#a2aeff"/></svg>Банки и финтех</div>
       <div class="actions">
-        <select id="source" aria-label="Источник данных"><option value="db">Рабочая база · SQLite</option><option value="pilot">Пилот · JSON</option></select>
-        <button id="refresh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M5 9a8 8 0 0 1 15 1M19 15A8 8 0 0 1 4 14"/></svg>Обновить</button>
+        <select id="source" aria-label="Источник и дата среза"><option value="db">Рабочая база</option></select>
+        <button id="refresh" title="Перечитать локальную базу" aria-label="Перечитать локальную базу"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 9a8 8 0 0 1 15 1M19 15A8 8 0 0 1 4 14"/></svg></button>
+        <button id="sync" disabled>Обновить с HH</button>
       </div>
     </div>
   </header>
   <main class="wrap">
     <div class="row heading">
-      <div><h1>Статистика вакансий</h1><p id="subtitle" class="muted" aria-live="polite">Загрузка данных…</p></div>
-      <div id="progress"></div>
+      <div><h1>Вакансии аналитиков</h1><p id="subtitle" class="muted" aria-live="polite">Загрузка данных…</p></div>
+      <button id="export" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Скачать CSV</button>
     </div>
-    <div id="message" role="status" hidden></div>
+    <p id="status" role="status" hidden></p>
+    <p id="message" role="alert" hidden></p>
     <div id="workspace" hidden>
       <section id="filters" class="box" aria-label="Фильтры">
+        <label>Выборка<select id="scope"></select></label>
         <label>Роль<select id="role"></select></label>
         <label>Грейд<select id="level"></select></label>
+        <label>Регион<select id="region"></select></label>
         <label>Работодатель<select id="company"></select></label>
         <label>Источник грейда<select id="method"></select></label>
         <label>Навык<select id="skill"></select></label>
         <button id="reset">Сбросить</button>
       </section>
-      <div id="stats" class="stats" aria-live="polite"></div>
+      <section id="stats" class="stats" aria-label="Показатели выборки" aria-live="polite"></section>
       <nav aria-label="Разделы отчёта">
         <button data-tab="profile">Частоты навыков</button>
         <button data-tab="compare">По грейдам</button>
+        <button data-tab="roles">По ролям</button>
+        <button data-tab="regions">По регионам</button>
         <button data-tab="list">Вакансии</button>
+        <button data-tab="history">Динамика</button>
       </nav>
       <div id="tools" class="row"></div>
       <section id="content"></section>
       <details class="box method">
         <summary>Как читать результаты</summary>
-        <p>Доля навыка — число уникальных вакансий с его упоминанием, делённое на число вакансий после фильтрации. Повтор в тегах и требованиях учитывается один раз. Вакансии без тегов и выделенных требований входят в знаменатель.</p>
-        <p>Грейд по опыту — приближение. Без опыта и 1–3 года соответствуют Junior, 3–6 лет — Middle, более 6 лет — Senior. Для проверки оставьте только грейды из названий. При числе вакансий меньше 10 в группе сравнения предварительны.</p>
-        <p>Прочерк означает пустую группу. Ноль означает, что в выбранной группе нет совпадений по словарю. Требования включают также желательные навыки.</p>
+        <p>Доля навыка показывает, в скольких вакансиях группы он есть в требованиях или тегах. Даже если навык встречается несколько раз, вакансия даёт одно наблюдение. Отсутствие упоминания не доказывает, что навык не нужен.</p>
+        <p>В исходном корпусе 91 вакансия основной выборки и 9 дополнительных. У дополнительных связь с финансовым сектором определена по проекту, посреднику или группе компаний. Прямой найм в банке или финтехе для них не подтверждён.</p>
+        <p>Без опыта и 1–3 года соответствуют Junior, 3–6 лет — Middle, более 6 лет — Senior. Такая оценка приблизительна. Фильтр «Из названия» оставляет только явно указанные уровни.</p>
+        <p>Прочерк означает пустую группу. Ноль означает, что в группе нет совпадений. При числе вакансий меньше 10 выводы предварительны. Сравнивая срезы, учитывайте изменения состава групп и даты наблюдений.</p>
       </details>
     </div>
-    <footer>Локальный отчёт · Обновление перечитывает выбранный источник. Новые вакансии с HH не загружаются.</footer>
+    <footer>Источник · hh.ru &nbsp; / &nbsp; Локальная база SQLite &nbsp; / &nbsp; Методика и гипотезы в папке docs</footer>
   </main>
   <dialog aria-labelledby="jobTitle"></dialog>
 </body>
